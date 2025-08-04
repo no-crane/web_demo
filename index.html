@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国朝代变迁史</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1em;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .timeline {
+            position: relative;
+            margin: 40px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            border-radius: 2px;
+        }
+
+        .dynasty {
+            position: relative;
+            margin: 40px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dynasty:hover {
+            transform: scale(1.02);
+        }
+
+        .dynasty-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 0 60px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .dynasty-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .dynasty:nth-child(odd) .dynasty-card {
+            margin-left: 60px;
+            margin-right: calc(50% + 40px);
+        }
+
+        .dynasty:nth-child(even) .dynasty-card {
+            margin-right: 60px;
+            margin-left: calc(50% + 40px);
+        }
+
+        .dynasty-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 4px solid #4ecdc4;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .dynasty:hover .dynasty-dot {
+            transform: translate(-50%, -50%) scale(1.3);
+            border-color: #ff6b6b;
+        }
+
+        .dynasty-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+
+        .dynasty-period {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .dynasty-brief {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .dynasty-details {
+            display: none;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid #3498db;
+        }
+
+        .dynasty-details.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-section {
+            margin-bottom: 15px;
+        }
+
+        .detail-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .detail-content {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .expand-btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .expand-btn:hover {
+            background: linear-gradient(45deg, #2980b9, #1f4e79);
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 40px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .dynasty:nth-child(odd) .dynasty-card,
+            .dynasty:nth-child(even) .dynasty-card {
+                margin-left: 40px;
+                margin-right: 40px;
+            }
+
+            .timeline::before {
+                left: 30px;
+            }
+
+            .dynasty-dot {
+                left: 30px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>中国朝代变迁史</h1>
+        <p>点击朝代卡片了解详细信息</p>
+    </div>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-number">5000+</span>
+                <span class="stat-label">年历史</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">24</span>
+                <span class="stat-label">主要朝代</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">400+</span>
+                <span class="stat-label">位皇帝</span>
+            </div>
+        </div>
+
+        <div class="timeline" id="timeline">
+            <!-- 朝代数据将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2024 中国朝代变迁史 - 传承中华文化</p>
+    </div>
+
+    <script>
+        const dynasties = [
+            {
+                name: "夏朝",
+                period: "约公元前2070年-约前1600年",
+                brief: "中国历史上第一个朝代，由禹建立，开创了家天下的先河。",
+                details: {
+                    founder: "禹",
+                    capital: "阳城（今河南登封）",
+                    duration: "约470年",
+                    achievements: "建立了中国第一个世袭制国家，创立了夏历，发展了青铜文化。",
+                    decline: "桀王暴政，被商汤推翻。"
+                }
+            },
+            {
+                name: "商朝",
+                period: "约公元前1600年-约前1046年",
+                brief: "中国第二个朝代，以青铜器和甲骨文著称，是中国文字的起源。",
+                details: {
+                    founder: "汤",
+                    capital: "亳（今河南商丘）、殷（今河南安阳）",
+                    duration: "约554年",
+                    achievements: "创造了甲骨文，青铜器制作达到高峰，建立了完善的礼制。",
+                    decline: "纣王昏庸，被周武王推翻。"
+                }
+            },
+            {
+                name: "西周",
+                period: "约公元前1046年-前771年",
+                brief: "建立了分封制和井田制，奠定了中国古代政治制度的基础。",
+                details: {
+                    founder: "周武王",
+                    capital: "镐京（今陕西西安）",
+                    duration: "约275年",
+                    achievements: "建立分封制、宗法制、井田制，《诗经》、《尚书》等文献形成。",
+                    decline: "周幽王昏庸，犬戎攻破镐京，西周灭亡。"
+                }
+            },
+            {
+                name: "东周",
+                period: "公元前770年-前256年",
+                brief: "分为春秋战国两个时期，是中国思想文化的黄金时代。",
+                details: {
+                    founder: "周平王",
+                    capital: "洛邑（今河南洛阳）",
+                    duration: "514年",
+                    achievements: "春秋五霸、战国七雄，诸子百家争鸣，儒道法墨等思想兴起。",
+                    decline: "王室衰微，最终被秦国灭亡。"
+                }
+            },
+            {
+                name: "秦朝",
+                period: "公元前221年-前206年",
+                brief: "中国第一个统一的封建王朝，建立了郡县制，统一了文字、货币、度量衡。",
+                details: {
+                    founder: "秦始皇",
+                    capital: "咸阳（今陕西咸阳）",
+                    duration: "15年",
+                    achievements: "统一六国，建立郡县制，统一文字、货币、度量衡，修建长城。",
+                    decline: "秦二世昏庸，陈胜吴广起义，秦朝迅速灭亡。"
+                }
+            },
+            {
+                name: "西汉",
+                period: "公元前202年-公元8年",
+                brief: "刘邦建立的汉朝，开创了汉武盛世，张骞出使西域，丝绸之路兴起。",
+                details: {
+                    founder: "汉高祖刘邦",
+                    capital: "长安（今陕西西安）",
+                    duration: "210年",
+                    achievements: "文景之治、汉武盛世，张骞出使西域，司马迁著《史记》。",
+                    decline: "外戚专权，王莽篡汉。"
+                }
+            },
+            {
+                name: "新朝",
+                period: "公元8年-23年",
+                brief: "王莽建立的短暂王朝，进行了大规模的改革，但最终失败。",
+                details: {
+                    founder: "王莽",
+                    capital: "长安（今陕西西安）",
+                    duration: "15年",
+                    achievements: "进行土地改革、货币改革等，但改革过于激进。",
+                    decline: "改革失败，绿林、赤眉起义，王莽被杀。"
+                }
+            },
+            {
+                name: "东汉",
+                period: "公元25年-220年",
+                brief: "刘秀建立，经历了光武中兴、明章之治，佛教传入中国。",
+                details: {
+                    founder: "汉光武帝刘秀",
+                    capital: "洛阳（今河南洛阳）",
+                    duration: "195年",
+                    achievements: "光武中兴、明章之治，佛教传入，蔡伦改进造纸术，张衡发明地动仪。",
+                    decline: "外戚宦官专权，黄巾起义，最终分裂为三国。"
+                }
+            },
+            {
+                name: "三国",
+                period: "公元220年-280年",
+                brief: "魏蜀吴三国鼎立，群雄并起，英雄辈出，是中国历史上著名的分裂时期。",
+                details: {
+                    founder: "曹丕（魏）、刘备（蜀）、孙权（吴）",
+                    capital: "洛阳（魏）、成都（蜀）、建业（吴）",
+                    duration: "60年",
+                    achievements: "诸葛亮治蜀、周瑜赤壁之战、关羽张飞等英雄人物。",
+                    decline: "西晋统一三国。"
+                }
+            },
+            {
+                name: "西晋",
+                period: "公元266年-316年",
+                brief: "司马炎建立，短暂统一全国，但很快陷入八王之乱。",
+                details: {
+                    founder: "晋武帝司马炎",
+                    capital: "洛阳（今河南洛阳）",
+                    duration: "50年",
+                    achievements: "统一三国，太康之治。",
+                    decline: "八王之乱，五胡乱华，西晋灭亡。"
+                }
+            },
+            {
+                name: "东晋",
+                period: "公元317年-420年",
+                brief: "司马睿建立，偏安江南，与北方十六国并存。",
+                details: {
+                    founder: "晋元帝司马睿",
+                    capital: "建康（今江苏南京）",
+                    duration: "103年",
+                    achievements: "王羲之书法、陶渊明诗歌、佛教兴盛。",
+                    decline: "刘裕篡晋，建立宋朝。"
+                }
+            },
+            {
+                name: "南北朝",
+                period: "公元420年-589年",
+                brief: "南朝宋齐梁陈与北朝北魏东魏西魏北齐北周对峙，文化艺术繁荣。",
+                details: {
+                    founder: "多个朝代更替",
+                    capital: "建康（南朝）、平城/洛阳（北朝）",
+                    duration: "169年",
+                    achievements: "佛教石窟艺术、《文心雕龙》、《齐民要术》等。",
+                    decline: "隋文帝统一南北。"
+                }
+            },
+            {
+                name: "隋朝",
+                period: "公元581年-618年",
+                brief: "杨坚建立，结束了长期分裂，修建大运河，开创科举制。",
+                details: {
+                    founder: "隋文帝杨坚",
+                    capital: "大兴城（今陕西西安）",
+                    duration: "37年",
+                    achievements: "统一南北，修建大运河，开创科举制，开皇之治。",
+                    decline: "隋炀帝暴政，农民起义四起，隋朝灭亡。"
+                }
+            },
+            {
+                name: "唐朝",
+                period: "公元618年-907年",
+                brief: "中国历史上最强盛的朝代之一，经历了贞观之治、开元盛世。",
+                details: {
+                    founder: "唐高祖李渊",
+                    capital: "长安（今陕西西安）",
+                    duration: "289年",
+                    achievements: "贞观之治、开元盛世、万国来朝、诗歌鼎盛、丝绸之路繁荣。",
+                    decline: "安史之乱后国力衰退，藩镇割据，最终灭亡。"
+                }
+            },
+            {
+                name: "五代十国",
+                period: "公元907年-979年",
+                brief: "唐朝灭亡后的分裂时期，北方五代更替，南方十国并立。",
+                details: {
+                    founder: "多个政权",
+                    capital: "开封、洛阳等",
+                    duration: "72年",
+                    achievements: "科技发展、刻版印刷术推广、商业繁荣。",
+                    decline: "北宋统一结束分裂。"
+                }
+            },
+            {
+                name: "北宋",
+                period: "公元960年-1127年",
+                brief: "赵匡胤建立，经济文化高度发达，出现了宋明理学。",
+                details: {
+                    founder: "宋太祖赵匡胤",
+                    capital: "开封（今河南开封）",
+                    duration: "167年",
+                    achievements: "经济繁荣、科技发达、文化昌盛、理学兴起、活字印刷术。",
+                    decline: "靖康之变，被金朝灭亡。"
+                }
+            },
+            {
+                name: "南宋",
+                period: "公元1127年-1279年",
+                brief: "赵构建立，偏安江南，与金朝对峙，后被蒙古灭亡。",
+                details: {
+                    founder: "宋高宗赵构",
+                    capital: "临安（今浙江杭州）",
+                    duration: "152年",
+                    achievements: "理学成熟、文学艺术繁荣、海外贸易发达。",
+                    decline: "蒙古南侵，崖山海战后灭亡。"
+                }
+            },
+            {
+                name: "元朝",
+                period: "公元1271年-1368年",
+                brief: "蒙古族建立的朝代，疆域辽阔，促进了中外文化交流。",
+                details: {
+                    founder: "元世祖忽必烈",
+                    capital: "大都（今北京）",
+                    duration: "97年",
+                    achievements: "疆域辽阔、中外交流、《元曲》兴盛、马可波罗游记。",
+                    decline: "统治腐朽，红巾军起义，明朝推翻元朝。"
+                }
+            },
+            {
+                name: "明朝",
+                period: "公元1368年-1644年",
+                brief: "朱元璋建立，经历了洪武之治、永乐盛世、仁宣之治。",
+                details: {
+                    founder: "明太祖朱元璋",
+                    capital: "南京（今江苏南京）、北京",
+                    duration: "276年",
+                    achievements: "郑和下西洋、《永乐大典》、小说戏曲繁荣、手工业发达。",
+                    decline: "政治腐败、自然灾害、农民起义，被清朝取代。"
+                }
+            },
+            {
+                name: "清朝",
+                period: "公元1636年-1912年",
+                brief: "满族建立的最后一个封建王朝，经历了康乾盛世，但后期闭关锁国。",
+                details: {
+                    founder: "清太宗皇太极",
+                    capital: "北京",
+                    duration: "276年",
+                    achievements: "康乾盛世、疆域辽阔、《四库全书》、《红楼梦》等文学作品。",
+                    decline: "闭关锁国、鸦片战争、辛亥革命推翻清朝。"
+                }
+            }
+        ];
+
+        function createDynastyElement(dynasty, index) {
+            const dynastyElement = document.createElement('div');
+            dynastyElement.className = 'dynasty';
+            dynastyElement.innerHTML = `
+                <div class="dynasty-card">
+                    <div class="dynasty-title">${dynasty.name}</div>
+                    <div class="dynasty-period">${dynasty.period}</div>
+                    <div class="dynasty-brief">${dynasty.brief}</div>
+                    <button class="expand-btn" onclick="toggleDetails(${index})">详细信息</button>
+                    <div class="dynasty-details" id="details-${index}">
+                        <div class="detail-section">
+                            <div class="detail-title">建立者：</div>
+                            <div class="detail-content">${dynasty.details.founder}</div>
+                        </div>
+                        <div class="detail-section">
+                            <div class="detail-title">都城：</div>
+                            <div class="detail-content">${dynasty.details.capital}</div>
+                        </div>
+                        <div class="detail-section">
+                            <div class="detail-title">统治时长：</div>
+                            <div class="detail-content">${dynasty.details.duration}</div>
+                        </div>
+                        <div class="detail-section">
+                            <div class="detail-title">主要成就：</div>
+                            <div class="detail-content">${dynasty.details.achievements}</div>
+                        </div>
+                        <div class="detail-section">
+                            <div class="detail-title">衰落原因：</div>
+                            <div class="detail-content">${dynasty.details.decline}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dynasty-dot"></div>
+            `;
+            return dynastyElement;
+        }
+
+        function toggleDetails(index) {
+            const details = document.getElementById(`details-${index}`);
+            const btn = details.previousElementSibling;
+            
+            if (details.classList.contains('show')) {
+                details.classList.remove('show');
+                btn.textContent = '详细信息';
+            } else {
+                // 关闭其他已展开的详情
+                document.querySelectorAll('.dynasty-details.show').forEach(detail => {
+                    detail.classList.remove('show');
+                    detail.previousElementSibling.textContent = '详细信息';
+                });
+                
+                details.classList.add('show');
+                btn.textContent = '收起详情';
+            }
+        }
+
+        function initTimeline() {
+            const timeline = document.getElementById('timeline');
+            dynasties.forEach((dynasty, index) => {
+                const dynastyElement = createDynastyElement(dynasty, index);
+                timeline.appendChild(dynastyElement);
+            });
+        }
+
+        // 页面加载完成后初始化时间轴
+        document.addEventListener('DOMContentLoaded', function() {
+            initTimeline();
+            
+            // 添加滚动动画效果
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            // 为每个朝代卡片添加观察者
+            setTimeout(() => {
+                document.querySelectorAll('.dynasty').forEach((dynasty, index) => {
+                    dynasty.style.opacity = '0';
+                    dynasty.style.transform = 'translateY(50px)';
+                    dynasty.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
+                    observer.observe(dynasty);
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>
